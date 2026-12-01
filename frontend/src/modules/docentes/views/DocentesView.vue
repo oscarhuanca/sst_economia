@@ -1,12 +1,12 @@
 <template>
-  <AppShell title="Registro de Docentes" subtitle="Docentes de la carrera y materias que imparten">
+  <AppShell title="Registro de Docentes" subtitle="Docentes de la carrera y materias que imparten" theme="light">
     <BackToAdminButton class="mb-4" />
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <StatCard label="Total Docentes" :value="docentes.length" icon="user-check" tone="amber" />
-      <StatCard label="Con Materia Asignada" :value="conMateria" icon="book" tone="rose" />
-      <StatCard label="Primer Docente" :value="docentes[0] ? docentes[0].nombre : '—'" icon="clock" tone="orange" />
-      <StatCard label="Registrados" :value="docentes.length" icon="users" tone="amber" />
+      <StatCard variant="light" label="Total Docentes" :value="docentes.length" icon="user-check" tone="amber" />
+      <StatCard variant="light" label="Con Materia Asignada" :value="conMateria" icon="book" tone="rose" />
+      <StatCard variant="light" label="Primer Docente" :value="docentes[0] ? docentes[0].nombre : '—'" icon="clock" tone="orange" />
+      <StatCard variant="light" label="Registrados" :value="docentes.length" icon="users" tone="amber" />
     </div>
 
     <div class="card overflow-hidden">

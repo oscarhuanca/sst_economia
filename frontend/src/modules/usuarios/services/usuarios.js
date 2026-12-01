@@ -7,7 +7,10 @@ import http from '@/core/http/client';
  * registrados (CREAR USUARIO) y el catálogo de docentes activos.
  */
 export const usuariosService = {
-    /** Lista los usuarios activos de la plataforma (respuesta paginada { data, meta }). */
+    /**
+     * Lista los usuarios de la plataforma (respuesta paginada { data, meta }).
+     * El parámetro `estado` acepta 'activo', 'inactivo' o 'todos'.
+     */
     index(params = {}) {
         return http.get('/usuarios', { params: { page: 1, per_page: 20, ...params } });
     },
@@ -22,6 +25,10 @@ export const usuariosService = {
     /** Actualiza un usuario (datos de acceso, rol y, opcionalmente, contraseña). */
     actualizar(id, datos) {
         return http.put(`/usuarios/${id}`, datos);
+    },
+    /** Activa o desactiva una cuenta de acceso. */
+    cambiarEstado(id, activo) {
+        return http.patch(`/usuarios/${id}/estado`, { activo });
     },
     /**
      * Alta automática de la cuenta de acceso de un estudiante ya registrado.

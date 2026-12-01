@@ -108,8 +108,8 @@
       </aside>
 
       <!-- Contenido dinámico de cada módulo -->
-      <main class="flex-1 overflow-y-auto min-w-0">
-        <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <main class="flex-1 overflow-y-auto min-w-0 bg-[#F4F6F9] light-theme">
+        <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           <router-view v-slot="{ Component }">
             <transition name="fade" mode="out-in">
               <component :is="Component" />
@@ -140,6 +140,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 const kardexStore = useKardexStore();
 const abierto = ref(false);
+
+// El shell mantiene el azul institucional en la barra superior y el menú
+// lateral; el área de contenido usa el tema claro `light-theme` (ver main.css).
 
 // Los módulos del dashboard (barra lateral) con su destino y color.
 // El primer ítem es el panel general (estadísticas); el resto, los 5 módulos.

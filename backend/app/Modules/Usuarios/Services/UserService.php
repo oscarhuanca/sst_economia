@@ -36,20 +36,30 @@ class UserService extends BasePaginadoService
     ];
 
     /**
-     * Lista paginada de usuarios activos con su perfil de estudiante (solo admin).
+     * Lista paginada de usuarios con su perfil de estudiante (solo admin).
+     *
+     * El parámetro `$estado` filtra por situación de acceso: `activo`,
+     * `inactivo` o `todos`. Sin valor se mantiene el comportamiento histórico
+     * (solo activos).
      *
      * @return array{data: array, meta: array<string, int|bool>}
      */
-    public function index(?int $perPage = 20): array
+    public function index(?int $perPage = 20, ?string $estado = null): array
     {
-        return $this->paginar(
-            User::query()
-                ->select(self::LISTA_COLUMNAS)
-                ->with('estudiante:id_estudiante,ci,nombres,apellidos,registro_universitario,fecha_nacimiento,email,telefono,promedio_global')
-                ->where('activo', true)
-                ->orderByDesc('created_at'),
-            $this->porPagina($perPage)
-        );
+        $query = User::query()
+            ->select(self::LISTA_COLUMNAS)
+            ->with('estudiante:id_estudiante,ci,nombres,apellidos,registro_universitario,fecha_nacimiento,email,telefono,promedio_global')
+            ->orderByDesc('created_at');
+
+        if ($estado === 'activo') {
+            $query->where('activo', true);
+        } elseif ($estado === 'inactivo') {
+            $query->where('activo', false);
+        } elseif ($estado === null) {
+            $query->where('activo', true);
+        }
+
+        return $this->paginar($query, $this->porPagina($perPage));
     }
 
     /**
@@ -196,9 +206,32 @@ class UserService extends BasePaginadoService
 
     /**
      * Da de baja lógica a un usuario (activo = false).
+     *
+     * El administrador no puede darse de baja a sí mismo.
      */
-    public function desactivar(int $id): void
+    public function desactivar(int $id, ?int $solicitanteId = null): void
     {
-        User::findOrFail($id)->update(['activo' => false]);
+        $this->cambiarEstado($id, false, $solicitanteId);
+    }
+
+    /**
+     * Activa o desactiva una cuenta de acceso.
+     *
+     * El administrador no puede desactivar su propia cuenta para evitar
+     * bloquear el acceso al panel.
+     */
+    public function cambiarEstado(int $id, bool $activo, ?int $solicitanteId = null): User
+    {
+        $user = User::findOrFail($id);
+
+        if (! $activo && $solicitanteId !== null && $user->getKey() === $solicitanteId) {
+            throw ValidationException::withMessages([
+                'activo' => 'No puedes desactivar tu propia cuenta.',
+            ]);
+        }
+
+        $user->update(['activo' => $activo]);
+
+        return $user->load('estudiante:'.implode(',', self::PERFIL_ESTUDIANTE_COLUMNAS));
     }
 }

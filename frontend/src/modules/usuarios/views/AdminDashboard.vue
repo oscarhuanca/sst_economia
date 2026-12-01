@@ -1,11 +1,11 @@
 <template>
-  <AppShell title="Panel de Administración" subtitle="Gestión de usuarios y roles del sistema">
+  <AppShell title="Panel de Administración" subtitle="Gestión de usuarios y roles del sistema" theme="light">
     <div id="seccion-estadisticas" class="scroll-mt-28">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total de Usuarios" :value="totales.total" icon="users" tone="amber" />
-        <StatCard label="Estudiantes" :value="totales.estudiantes" icon="graduation" tone="rose" />
-        <StatCard label="Docentes" :value="totales.docentes" icon="user-check" tone="orange" />
-        <StatCard label="Personal Académico" :value="totales.personal_academico" icon="shield" tone="amber" />
+        <StatCard variant="light" label="Total de Usuarios" :value="totales.total" icon="users" tone="amber" />
+        <StatCard variant="light" label="Estudiantes" :value="totales.estudiantes" icon="graduation" tone="rose" />
+        <StatCard variant="light" label="Docentes" :value="totales.docentes" icon="user-check" tone="orange" />
+        <StatCard variant="light" label="Personal Académico" :value="totales.personal_academico" icon="shield" tone="amber" />
       </div>
 
       <EstadisticasModalidades />
@@ -39,7 +39,7 @@
       <div class="flex flex-wrap items-center gap-3 p-5 border-b border-white/10">
         <div>
           <h2 class="text-lg font-bold text-white">Matriz de Actores</h2>
-          <p class="text-sm text-slate-400">Usuarios registrados y habilitados en la plataforma.</p>
+          <p class="text-sm text-slate-400">Usuarios registrados y su estado de acceso a la plataforma.</p>
         </div>
         <div class="ml-auto w-full md:w-auto flex flex-wrap gap-3 items-center">
           <div class="relative flex-1 md:flex-none md:min-w-52">
@@ -51,6 +51,11 @@
           <select v-model="filtroRol" class="input md:w-44">
             <option value="">Todos los roles</option>
             <option v-for="rol in roles" :key="rol" :value="rol">{{ rolLabel(rol) }}</option>
+          </select>
+          <select v-model="filtroEstado" class="input md:w-40">
+            <option value="todos">Todos los estados</option>
+            <option value="activo">Activos</option>
+            <option value="inactivo">Inactivos</option>
           </select>
           <button class="btn-ghost px-4" title="Alta manual para roles de gestión (admin, docente, etc.)" @click="showModalCrear = true">
             <AppIcon name="plus" :size="16" />
@@ -67,17 +72,18 @@
       <template v-else>
         <div v-if="usuariosFiltrados.length === 0" class="p-6">
           <EmptyState icon="users" title="Sin resultados" message="No se encontraron usuarios con los criterios actuales.">
-            <button class="btn-ghost" @click="buscar = ''; filtroRol = ''">Limpiar filtros</button>
+            <button class="btn-ghost" @click="buscar = ''; filtroRol = ''; filtroEstado = 'todos'">Limpiar filtros</button>
           </EmptyState>
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full min-w-[640px] text-left">
+          <table class="w-full min-w-[760px] text-left">
             <thead class="bg-white/5 border-b border-white/10">
               <tr>
                 <th class="th">Usuario</th>
                 <th class="th">Contacto</th>
                 <th class="th">Rol</th>
+                <th class="th">Estado</th>
                 <th class="th text-right">Acciones</th>
               </tr>
             </thead>
@@ -107,6 +113,33 @@
                 </td>
                 <td class="td">
                   <RoleBadge :rol="user.rol" />
+                </td>
+                <td class="td">
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="user.activo"
+                    :aria-label="user.activo ? 'Desactivar usuario' : 'Activar usuario'"
+                    :disabled="cambiandoEstadoId === user.id_usuario"
+                    class="inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait"
+                    @click.stop="alternarEstado(user)"
+                  >
+                    <span
+                      class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-200"
+                      :class="user.activo ? 'bg-emerald-500' : 'bg-slate-300'"
+                    >
+                      <span
+                        class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200"
+                        :class="user.activo ? 'translate-x-4' : 'translate-x-0'"
+                      ></span>
+                    </span>
+                    <span
+                      class="text-xs font-semibold"
+                      :class="user.activo ? 'text-emerald-600' : 'text-slate-500'"
+                    >
+                      {{ user.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </button>
                 </td>
                 <td class="td text-right">
                   <div class="flex items-center justify-end gap-2">
@@ -407,7 +440,7 @@
 // registrado). La matriz de actores permite buscar, editar (username, rol,
 // datos de contacto) y dar de baja usuarios. La "Alta Manual" cubre roles de
 // gestión que no son estudiantes.
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { usuariosService } from '../services/usuarios';
 import { estudianteService } from '@/modules/estudiantes/services/estudiantes';
 import { rolLabel, ROLE_LABELS } from '@/core/roles';
@@ -436,6 +469,8 @@ const usuarioEliminar = ref(null);
 const eliminando = ref(false);
 const buscar = ref('');
 const filtroRol = ref('');
+const filtroEstado = ref('todos');
+const cambiandoEstadoId = ref(null);
 const roles = Object.keys(ROLE_LABELS);
 const usuarioSeleccionado = ref(null);
 
@@ -475,6 +510,10 @@ onMounted(() => {
   fetchUsers();
 });
 
+watch(filtroEstado, () => {
+  fetchUsers();
+});
+
 const usuariosFiltrados = computed(() => {
   const q = buscar.value.toLowerCase().trim();
   return users.value.filter((u) => {
@@ -505,7 +544,10 @@ const fetchEstadisticas = async () => {
 const fetchUsers = async () => {
   cargando.value = true;
   try {
-    const { data } = await usuariosService.index();
+    const { data } = await usuariosService.index({
+      per_page: 100,
+      estado: filtroEstado.value,
+    });
     users.value = data.data;
   } catch (error) {
     console.error('Error al cargar la matriz de usuarios:', error);
@@ -517,6 +559,35 @@ const fetchUsers = async () => {
 
 const seleccionarUsuario = (user) => {
   usuarioSeleccionado.value = user;
+};
+
+// Activa o desactiva una cuenta desde el interruptor de la matriz.
+const alternarEstado = async (user) => {
+  if (cambiandoEstadoId.value === user.id_usuario) return;
+
+  const nuevoEstado = !user.activo;
+  cambiandoEstadoId.value = user.id_usuario;
+  try {
+    await usuariosService.cambiarEstado(user.id_usuario, nuevoEstado);
+
+    if (filtroEstado.value === 'todos') {
+      const indice = users.value.findIndex((u) => u.id_usuario === user.id_usuario);
+      if (indice !== -1) users.value[indice] = { ...users.value[indice], activo: nuevoEstado };
+    } else {
+      users.value = users.value.filter((u) => u.id_usuario !== user.id_usuario);
+    }
+
+    await fetchEstadisticas();
+    toastStore.success(
+      `${user.nombres} ${user.apellidos} quedó ${nuevoEstado ? 'activo' : 'inactivo'}.`
+    );
+  } catch (error) {
+    toastStore.error(
+      error.response?.data?.message || 'No se pudo cambiar el estado del usuario.'
+    );
+  } finally {
+    cambiandoEstadoId.value = null;
+  }
 };
 
 // ---------- CREAR ESTUDIANTE ----------
@@ -668,7 +739,7 @@ const confirmarEliminacion = async () => {
     toastStore.success(`Usuario ${user.nombres} ${user.apellidos} dado de baja correctamente.`);
     cancelarEliminacion();
   } catch (error) {
-    toastStore.error('No se pudo dar de baja al usuario.');
+    toastStore.error(error.response?.data?.message || 'No se pudo dar de baja al usuario.');
   } finally {
     eliminando.value = false;
   }

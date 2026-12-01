@@ -86,10 +86,10 @@
     <template v-else>
       <!-- KPIs -->
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Trámites" :value="reporte.totales.total" sublabel="Registros encontrados" icon="file-text" tone="sky" />
-        <StatCard label="En Proceso" :value="reporte.totales.en_proceso" sublabel="En seguimiento" icon="clock" tone="orange" />
-        <StatCard label="Aprobados / Titulados" :value="reporte.totales.finalizados" sublabel="Concluidos satisfactoriamente" icon="award" tone="emerald" />
-        <StatCard label="Observados / Reprobados" :value="reporte.totales.fallos" sublabel="Con resolución desfavorable" icon="alert-triangle" tone="rose" />
+        <StatCard variant="light" label="Total Trámites" :value="reporte.totales.total" sublabel="Registros encontrados" icon="file-text" tone="sky" />
+        <StatCard variant="light" label="En Proceso" :value="reporte.totales.en_proceso" sublabel="En seguimiento" icon="clock" tone="orange" />
+        <StatCard variant="light" label="Aprobados / Titulados" :value="reporte.totales.finalizados" sublabel="Concluidos satisfactoriamente" icon="award" tone="emerald" />
+        <StatCard variant="light" label="Observados / Reprobados" :value="reporte.totales.fallos" sublabel="Con resolución desfavorable" icon="alert-triangle" tone="rose" />
       </div>
 
       <!-- Avance por modalidad -->

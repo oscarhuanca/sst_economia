@@ -1,13 +1,13 @@
 <template>
-  <AppShell title="Trámites de Titulación" :subtitle="subtituloVista">
+  <AppShell title="Trámites de Titulación" :subtitle="subtituloVista" theme="light">
     <BackToAdminButton class="mb-4" />
 
     <div id="seccion-estadisticas" class="scroll-mt-28">
       <div v-if="!soloConcluidos" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Trámites en Proceso" :value="tramitesStore.tramitesPendientes.length" icon="folder" tone="amber" />
-        <StatCard label="Documentos por Revisar" :value="porRevisar.length" icon="inbox" tone="orange" sublabel="Estado: solicitud presentada" />
-        <StatCard label="Con Tutor Asignado" :value="conTutor.length" icon="user-check" tone="rose" />
-        <StatCard label="Sin Tutor" :value="sinTutor.length" icon="info" tone="amber" />
+        <StatCard variant="light" label="Trámites en Proceso" :value="tramitesStore.tramitesPendientes.length" icon="folder" tone="amber" />
+        <StatCard variant="light" label="Documentos por Revisar" :value="porRevisar.length" icon="inbox" tone="orange" sublabel="Estado: solicitud presentada" />
+        <StatCard variant="light" label="Con Tutor Asignado" :value="conTutor.length" icon="user-check" tone="rose" />
+        <StatCard variant="light" label="Sin Tutor" :value="sinTutor.length" icon="info" tone="amber" />
       </div>
 
       <EstadisticasModalidades />

@@ -16,6 +16,7 @@ Route::middleware(['auth:sanctum', 'role:'.Roles::ADMIN])->group(function () {
     Route::get('/usuarios', [UserController::class, 'index']);
     Route::post('/usuarios', [UserController::class, 'store']);
     Route::match(['put', 'patch'], '/usuarios/{id}', [UserController::class, 'update']);
+    Route::patch('/usuarios/{id}/estado', [UserController::class, 'actualizarEstado']);
     Route::delete('/usuarios/{id}', [UserController::class, 'destroy']);
 });
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Usuarios\Http\Requests\AltaEstudianteRequest;
 use App\Modules\Usuarios\Http\Requests\StoreUserRequest;
 use App\Modules\Usuarios\Http\Requests\UpdateUserRequest;
+use App\Modules\Usuarios\Http\Requests\UpdateUserStatusRequest;
 use App\Modules\Usuarios\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,16 @@ class UserController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        return response()->json($this->userService->index($request->integer('per_page') ?: null));
+        $request->validate([
+            'estado' => ['nullable', 'in:activo,inactivo,todos'],
+        ]);
+
+        return response()->json(
+            $this->userService->index(
+                $request->integer('per_page') ?: null,
+                $request->query('estado')
+            )
+        );
     }
 
     /**
@@ -79,11 +89,25 @@ class UserController extends Controller
     }
 
     /**
+     * PATCH /api/usuarios/{id}/estado (solo admin) — activar o desactivar.
+     */
+    public function actualizarEstado(UpdateUserStatusRequest $request, int $id): JsonResponse
+    {
+        $usuario = $this->userService->cambiarEstado(
+            $id,
+            $request->boolean('activo'),
+            $request->user()?->getKey()
+        );
+
+        return response()->json($usuario);
+    }
+
+    /**
      * DELETE /api/usuarios/{id} (solo admin) — baja lógica.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
-        $this->userService->desactivar($id);
+        $this->userService->desactivar($id, $request->user()?->getKey());
 
         return response()->json(['message' => 'Usuario dado de baja']);
     }

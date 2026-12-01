@@ -6,26 +6,26 @@
         <AppIcon name="dash-grid" :size="24" />
       </div>
       <div>
-        <h2 class="text-2xl font-bold text-white uppercase">Panel General</h2>
-        <p class="text-sm text-slate-400 mt-0.5">
+        <h2 class="text-2xl font-bold text-slate-900 uppercase">Panel General</h2>
+        <p class="text-sm text-slate-500 mt-0.5">
           Resumen de estadísticas de modalidades, estudiantes y tutores.
         </p>
       </div>
     </div>
 
     <!-- Carga del resumen -->
-    <div v-if="cargando && !resumen" class="card p-8 flex items-center justify-center gap-2 text-slate-400">
+    <div v-if="cargando && !resumen" class="kardex-light-card p-8 flex items-center justify-center gap-2 text-slate-500">
       <AppIcon name="loader" :size="20" class="animate-spin" />
       Cargando estadísticas...
     </div>
 
-    <div v-else-if="!resumen" class="card p-8 text-center">
-      <AppIcon name="alert-triangle" :size="28" class="mx-auto text-orange-300 mb-3" />
-      <p class="text-white font-semibold">No se pudieron cargar las estadísticas</p>
-      <p class="text-sm text-slate-400 mt-1">
+    <div v-else-if="!resumen" class="kardex-light-card p-8 text-center">
+      <AppIcon name="alert-triangle" :size="28" class="mx-auto text-orange-500 mb-3" />
+      <p class="text-slate-900 font-semibold">No se pudieron cargar las estadísticas</p>
+      <p class="text-sm text-slate-500 mt-1">
         {{ kardexStore.errorMessage || 'Verifica tu sesión o intenta de nuevo.' }}
       </p>
-      <button class="btn-ghost mt-4" @click="recargar">
+      <button class="kardex-btn-ghost mt-4" @click="recargar">
         <AppIcon name="loader" :size="16" />
         Reintentar
       </button>
@@ -35,34 +35,34 @@
       <!-- Alerta de postulantes en espera de credenciales -->
       <div
         v-if="pendientes > 0"
-        class="rounded-2xl border border-orange-500/40 bg-orange-500/10 p-4 sm:p-5"
+        class="rounded-xl border border-[#E2E8F0] border-l-4 border-l-orange-500 bg-orange-50 px-4 py-3"
       >
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center">
-            <AppIcon name="alert-triangle" :size="22" />
+          <div class="w-8 h-8 shrink-0 rounded-lg bg-[#FFF1E7] text-[#F36F16] flex items-center justify-center">
+            <AppIcon name="alert-triangle" :size="18" />
           </div>
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-white">
+            <p class="text-sm font-bold text-slate-800">
               {{ pendientes }} {{ pendientes === 1 ? 'postulante está' : 'postulantes están' }} en espera de credenciales
             </p>
-            <p class="text-sm text-slate-300 mt-0.5">
+            <p class="text-xs text-slate-600 mt-0.5">
               Seleccione un postulante para generar sus credenciales en el módulo de registro.
             </p>
-            <div v-if="listaPendientes.length" class="flex flex-wrap gap-2 mt-3">
+            <div v-if="listaPendientes.length" class="flex flex-wrap gap-2 mt-2.5">
               <button
                 v-for="p in listaPendientes"
                 :key="p.id_estudiante || p.ci"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-primary/60 px-3 py-1.5 text-xs font-semibold text-white hover:border-orange-400 hover:bg-orange-500/20 transition"
+                class="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:border-[#F8C79E] hover:bg-[#FFF1E7] transition"
                 @click="abrirRegistro(p)"
               >
                 <AppIcon name="user-plus" :size="13" />
                 {{ p.nombres }} {{ p.apellidos }}
-                <span class="text-slate-400">CI {{ p.ci }}</span>
+                <span class="text-slate-500">CI {{ p.ci }}</span>
               </button>
             </div>
           </div>
-          <button class="btn-ghost shrink-0" type="button" @click="irARegistro">
+          <button class="kardex-btn-ghost shrink-0" type="button" @click="irARegistro">
             <AppIcon name="user-plus" :size="16" />
             Ir al registro
           </button>
@@ -72,30 +72,30 @@
       <!-- Alerta de solicitudes nuevas de modalidad de titulación -->
       <div
         v-if="conModalidad > 0"
-        class="rounded-2xl border border-sky-500/40 bg-sky-500/10 p-4 sm:p-5"
+        class="rounded-xl border border-[#E2E8F0] border-l-4 border-l-sky-500 bg-sky-50 px-4 py-3"
       >
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center">
-            <AppIcon name="file-text" :size="22" />
+          <div class="w-8 h-8 shrink-0 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+            <AppIcon name="file-text" :size="18" />
           </div>
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-white">
+            <p class="text-sm font-bold text-slate-800">
               {{ conModalidad }} {{ conModalidad === 1 ? 'estudiante optó recientemente' : 'estudiantes optaron recientemente' }} por una modalidad de titulación
             </p>
-            <p class="text-sm text-slate-300 mt-0.5">
+            <p class="text-xs text-slate-600 mt-0.5">
               Solicitudes nuevas pendientes de verificación. Seleccione un estudiante para continuar el flujo en el módulo de su modalidad.
             </p>
-            <div v-if="listaTitulaciones.length" class="flex flex-wrap gap-2 mt-3 max-h-32 overflow-y-auto pr-1">
+            <div v-if="listaTitulaciones.length" class="flex flex-wrap gap-2 mt-2.5 max-h-32 overflow-y-auto pr-1">
               <button
                 v-for="t in listaOtrasTitulaciones"
                 :key="t.id_tramite || t.id_estudiante"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-primary/60 px-3 py-1.5 text-xs font-semibold text-white hover:border-sky-400 hover:bg-sky-500/20 transition"
+                class="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:border-sky-300 hover:bg-sky-100 transition"
                 @click="abrirModalidad(t)"
               >
                 <AppIcon name="user" :size="13" />
                 {{ t.nombres }} {{ t.apellidos }}
-                <span class="text-slate-400">{{ t.modalidad }}</span>
+                <span class="text-slate-500">{{ t.modalidad }}</span>
               </button>
             </div>
           </div>
@@ -105,31 +105,31 @@
       <!-- Alerta de solicitudes nuevas de Excelencia Académica -->
       <div
         v-if="conExcelencia > 0"
-        class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5"
+        class="rounded-xl border border-[#E2E8F0] border-l-4 border-l-emerald-500 bg-emerald-50 px-4 py-3"
       >
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-            <AppIcon name="award" :size="22" />
+          <div class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <AppIcon name="award" :size="18" />
           </div>
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-white">
+            <p class="text-sm font-bold text-slate-800">
               {{ conExcelencia }} {{ conExcelencia === 1 ? 'estudiante solicitó' : 'estudiantes solicitaron' }}
               la modalidad de Excelencia Académica
             </p>
-            <p class="text-sm text-slate-300 mt-0.5">
+            <p class="text-xs text-slate-600 mt-0.5">
               Seleccione al estudiante para verificar en Registro de Postulante la documentación que presentó.
             </p>
-            <div v-if="listaExcelencia.length" class="flex flex-wrap gap-2 mt-3 max-h-32 overflow-y-auto pr-1">
+            <div v-if="listaExcelencia.length" class="flex flex-wrap gap-2 mt-2.5 max-h-32 overflow-y-auto pr-1">
               <button
                 v-for="t in listaExcelencia"
                 :key="t.id_tramite || t.id_estudiante"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-primary/60 px-3 py-1.5 text-xs font-semibold text-white hover:border-emerald-400 hover:bg-emerald-500/20 transition"
+                class="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:border-emerald-300 hover:bg-emerald-100 transition"
                 @click="abrirRegistroExcelencia(t)"
               >
                 <AppIcon name="user" :size="13" />
                 {{ t.nombres }} {{ t.apellidos }}
-                <span class="text-slate-400">CI {{ t.ci }}</span>
+                <span class="text-slate-500">CI {{ t.ci }}</span>
               </button>
             </div>
           </div>
@@ -138,33 +138,39 @@
 
       <!-- KPIs principales protegidos con optional chaining -->
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Estudiantes" :value="resumen?.estudiantes?.total || 0" sublabel="Postulantes registrados" icon="users" tone="indigo" />
-        <StatCard label="Trámites" :value="resumen?.totales?.tramites || 0" sublabel="Solicitudes de titulación" icon="file-text" tone="sky" />
-        <StatCard label="Aprobados" :value="resumen?.totales?.aprobados || 0" sublabel="Titulaciones concluidas" icon="award" tone="emerald" />
-        <StatCard label="Tutores" :value="resumen?.tutores?.total || 0" sublabel="Docentes disponibles" icon="user-check" tone="orange" />
+        <StatCard variant="light" label="Estudiantes" :value="resumen?.estudiantes?.total || 0" sublabel="Postulantes registrados" icon="users" tone="indigo" />
+        <StatCard variant="light" label="Trámites" :value="resumen?.totales?.tramites || 0" sublabel="Solicitudes de titulación" icon="file-text" tone="sky" />
+        <StatCard variant="light" label="Aprobados" :value="resumen?.totales?.aprobados || 0" sublabel="Titulaciones concluidas" icon="award" tone="emerald" />
+        <StatCard variant="light" label="Tutores" :value="resumen?.tutores?.total || 0" sublabel="Docentes disponibles" icon="user-check" tone="orange" />
       </div>
 
       <div class="grid lg:grid-cols-2 gap-6">
         <!-- Estadísticas de modalidades -->
-        <div class="card p-5 sm:p-6">
-          <h3 class="font-bold text-white uppercase flex items-center gap-2 mb-4">
-            <AppIcon name="chart" :size="18" class="text-orange-300" />
+        <div class="kardex-light-card p-6">
+          <h3 class="font-bold text-slate-900 uppercase flex items-center gap-2 mb-5">
+            <AppIcon name="chart" :size="18" class="text-orange-500" />
             Estadísticas de Modalidades
           </h3>
 
           <div v-if="!resumen?.modalidades || resumen.modalidades.length === 0">
-            <EmptyState icon="folder" title="Sin modalidades" message="Aún no hay modalidades registradas." />
+            <div class="text-center py-10">
+              <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-[#F36F16] bg-[#FFF4EC] ring-1 ring-[#FCE3D1]">
+                <AppIcon name="folder" :size="30" />
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-slate-900">Sin modalidades</h3>
+              <p class="mt-1 text-sm text-slate-500 max-w-sm mx-auto">Aún no hay modalidades registradas.</p>
+            </div>
           </div>
 
-          <div v-else class="space-y-4">
+          <div v-else class="space-y-5">
             <div v-for="m in resumen.modalidades" :key="m.id_modalidad || m.nombre">
-              <div class="flex items-center justify-between mb-1.5 text-sm">
-                <span class="font-semibold text-white">{{ m.nombre }}</span>
-                <span class="text-xs text-slate-400">{{ m.total || 0 }} {{ m.total === 1 ? 'trámite' : 'trámites' }}</span>
+              <div class="flex items-center justify-between mb-2 text-sm">
+                <span class="font-semibold text-slate-800">{{ m.nombre }}</span>
+                <span class="text-xs text-slate-500 tabular-nums">{{ m.total || 0 }} {{ m.total === 1 ? 'trámite' : 'trámites' }}</span>
               </div>
 
               <div class="flex items-center gap-3">
-                <div class="flex-1 h-4 rounded-full bg-white/10 overflow-hidden flex">
+                <div class="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
                   <div
                     v-if="(m.en_curso || 0) > 0"
                     class="h-full bg-orange-500 transition-all duration-500"
@@ -176,13 +182,13 @@
                     :style="{ width: porcentaje(m.aprobados, m.total) + '%' }"
                   ></div>
                 </div>
-                <div class="flex items-center gap-3 text-xs font-bold shrink-0">
-                  <span class="inline-flex items-center gap-1.5 text-orange-300">
-                    <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                <div class="flex items-center gap-3 text-xs font-bold shrink-0 tabular-nums">
+                  <span class="inline-flex items-center gap-1.5 text-orange-600">
+                    <span class="w-2 h-2 rounded-full bg-orange-500"></span>
                     {{ m.en_curso || 0 }}
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-emerald-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="inline-flex items-center gap-1.5 text-emerald-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     {{ m.aprobados || 0 }}
                   </span>
                 </div>
@@ -190,49 +196,49 @@
             </div>
           </div>
 
-          <p class="text-xs text-slate-400 mt-4">
+          <p class="text-xs text-slate-500 mt-5">
             El segmento naranja indica trámites en curso y el verde los que finalizaron de forma aprobatoria.
           </p>
         </div>
 
         <!-- Estadísticas de estudiantes y tutores -->
         <div class="space-y-6">
-          <div class="card p-5 sm:p-6">
-            <h3 class="font-bold text-white uppercase flex items-center gap-2 mb-4">
-              <AppIcon name="users" :size="18" class="text-orange-300" />
+          <div class="kardex-light-card p-6">
+            <h3 class="font-bold text-slate-900 uppercase flex items-center gap-2 mb-5">
+              <AppIcon name="users" :size="18" class="text-orange-500" />
               Estadísticas de Estudiantes
             </h3>
 
             <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-4">
-                <p class="text-2xl font-bold text-white">{{ resumen?.estudiantes?.total || 0 }}</p>
-                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Registrados</p>
+              <div class="rounded-xl bg-slate-50 border border-[#E2E8F0] px-3 py-4">
+                <p class="text-2xl font-bold text-slate-900 tabular-nums">{{ resumen?.estudiantes?.total || 0 }}</p>
+                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Registrados</p>
               </div>
-              <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-4">
-                <p class="text-2xl font-bold text-white">{{ resumen?.estudiantes?.con_cuenta || 0 }}</p>
-                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Con cuenta</p>
+              <div class="rounded-xl bg-slate-50 border border-[#E2E8F0] px-3 py-4">
+                <p class="text-2xl font-bold text-slate-900 tabular-nums">{{ resumen?.estudiantes?.con_cuenta || 0 }}</p>
+                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Con cuenta</p>
               </div>
-              <div class="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-4">
-                <p class="text-2xl font-bold text-emerald-300">{{ resumen?.estudiantes?.con_tramite || 0 }}</p>
-                <p class="text-[11px] uppercase tracking-wider text-emerald-400/80 font-semibold mt-0.5">Con trámite</p>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-4">
+                <p class="text-2xl font-bold text-emerald-700 tabular-nums">{{ resumen?.estudiantes?.con_tramite || 0 }}</p>
+                <p class="text-[11px] uppercase tracking-wider text-emerald-600 font-semibold mt-1">Con trámite</p>
               </div>
             </div>
           </div>
 
-          <div class="card p-5 sm:p-6">
-            <h3 class="font-bold text-white uppercase flex items-center gap-2 mb-4">
-              <AppIcon name="user-check" :size="18" class="text-orange-300" />
+          <div class="kardex-light-card p-6">
+            <h3 class="font-bold text-slate-900 uppercase flex items-center gap-2 mb-5">
+              <AppIcon name="user-check" :size="18" class="text-orange-500" />
               Estadísticas de Tutores
             </h3>
 
             <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-xl bg-orange-500/15 border border-orange-500/30 px-3 py-4">
-                <p class="text-2xl font-bold text-orange-300">{{ resumen?.tutores?.total || 0 }}</p>
-                <p class="text-[11px] uppercase tracking-wider text-orange-400/80 font-semibold mt-0.5">Docentes</p>
+              <div class="rounded-xl bg-slate-50 border border-[#E2E8F0] px-3 py-4">
+                <p class="text-2xl font-bold text-slate-900 tabular-nums">{{ resumen?.tutores?.total || 0 }}</p>
+                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Docentes</p>
               </div>
-              <div class="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-4">
-                <p class="text-2xl font-bold text-emerald-300">{{ resumen?.tutores?.activos || 0 }}</p>
-                <p class="text-[11px] uppercase tracking-wider text-emerald-400/80 font-semibold mt-0.5">Con trámites</p>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-4">
+                <p class="text-2xl font-bold text-emerald-700 tabular-nums">{{ resumen?.tutores?.activos || 0 }}</p>
+                <p class="text-[11px] uppercase tracking-wider text-emerald-600 font-semibold mt-1">Con trámites</p>
               </div>
             </div>
           </div>
@@ -249,7 +255,6 @@ import { rutaKardexDeModalidad, useKardexStore } from '@/modules/kardex';
 import { useToastStore } from '@/core/stores/toast';
 import AppIcon from '@/ui/AppIcon.vue';
 import StatCard from '@/ui/StatCard.vue';
-import EmptyState from '@/ui/EmptyState.vue';
 
 const kardexStore = useKardexStore();
 const router = useRouter();
@@ -354,3 +359,39 @@ const recargar = async () => {
   }
 };
 </script>
+
+<style scoped>
+/* Tarjetas del Panel General sobre el fondo gris claro: blancas, con borde
+   sutil y sombra suave para mantener la legibilidad de los textos oscuros. */
+.kardex-light-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* Botón secundario para superficies claras (el btn-ghost global es oscuro). */
+.kardex-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.kardex-btn-ghost:hover {
+  color: #f36f16;
+  border-color: #f8c79e;
+  background-color: #fff7f1;
+}
+.kardex-btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>

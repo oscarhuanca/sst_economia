@@ -69,9 +69,11 @@
           </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
-          <slot />
-        </main>
+        <div class="flex-1 overflow-y-auto" :class="theme === 'light' ? 'bg-[#F4F6F9] light-theme' : ''">
+          <main class="p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
+            <slot />
+          </main>
+        </div>
       </div>
     </div>
   </div>
@@ -89,9 +91,12 @@ import Avatar from '@/ui/Avatar.vue';
 import { NotificationBell } from '@/modules/notificaciones';
 
 // Props: título y subtítulo mostrados en el encabezado.
+// `theme` controla el área de contenido: 'dark' (por defecto) mantiene el
+// aspecto del shell y 'light' aplica el tema claro neutro (Administración).
 defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
+  theme: { type: String, default: 'dark' },
 });
 
 const route = useRoute();

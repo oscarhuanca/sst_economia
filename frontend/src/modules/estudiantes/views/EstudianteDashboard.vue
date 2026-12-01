@@ -1,5 +1,5 @@
 <template>
-  <AppShell title="Portal del Estudiante" subtitle="Seguimiento de tu modalidad de titulación">
+  <AppShell title="Portal del Estudiante" subtitle="Seguimiento de tu modalidad de titulación" theme="light">
     <template v-if="sinPerfil">
       <div class="max-w-2xl mx-auto">
         <div class="card overflow-hidden">
@@ -22,10 +22,11 @@
 
     <template v-else>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Registro Universitario" :value="perfilEstudiante.registro_universitario" icon="file-text" tone="amber" compact />
-        <StatCard label="Email" :value="perfilEstudiante.email || '—'" icon="mail" tone="rose" compact />
-        <StatCard label="C.I." :value="perfilEstudiante.ci || '—'" icon="user" tone="orange" compact />
+        <StatCard variant="light" label="Registro Universitario" :value="perfilEstudiante.registro_universitario" icon="file-text" tone="amber" compact />
+        <StatCard variant="light" label="Email" :value="perfilEstudiante.email || '—'" icon="mail" tone="rose" compact />
+        <StatCard variant="light" label="C.I." :value="perfilEstudiante.ci || '—'" icon="user" tone="orange" compact />
         <StatCard
+          variant="light"
           label="Estado del Trámite"
           :value="tramitesStore.tramiteActivo ? formatoEstado(tramitesStore.tramiteActivo.estado_actual) : '—'"
           :icon="tramitesStore.tramiteActivo ? 'trending-up' : 'inbox'"
