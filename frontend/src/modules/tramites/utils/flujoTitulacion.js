@@ -495,7 +495,7 @@ function camposDeModulo(config, moduloId, datos, tramite) {
       return filas([
         { etiqueta: 'Fecha de publicación', valor: fechaLegible(datos?.fecha_publicacion) },
         {
-          etiqueta: 'Documento final de tesis',
+          etiqueta: `Documento final de ${config.etiquetaTitulo}`,
           valor: datos?.archivo?.nombre || (tramite?.estado_actual === 'titulado' ? 'Pendiente de carga por Kardex' : null),
           ruta: datos?.archivo?.ruta || null,
         },
@@ -600,12 +600,6 @@ export function validarModulo(moduloId, datos = {}, modalidad = null) {
       }
       if (!val(datos.tutor_id)) errores.push('Seleccione el tutor asignado.');
       if (Number(datos.paso) === 3) {
-        if (config.nombre !== 'Trabajo Dirigido') {
-          const nota = Number(datos.nota_suficiencia_tutor_numero);
-          if (!val(datos.nota_suficiencia_tutor_numero) || Number.isNaN(nota) || nota < 0 || nota > 100) {
-            errores.push('Ingrese la nota de suficiencia del tutor (0 a 100).');
-          }
-        }
         if (!val(datos.fecha_nota_suficiencia)) {
           errores.push('Seleccione la fecha de la nota de suficiencia.');
         }

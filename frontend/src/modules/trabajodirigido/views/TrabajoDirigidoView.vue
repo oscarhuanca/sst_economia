@@ -1,5 +1,5 @@
 <template>
-  <AppShell title="Solicitud de Trabajo Dirigido" subtitle="Flujo oficial del estudiante: solicitud, seguimiento y defensa">
+  <AppShell title="Solicitud de Trabajo Dirigido" subtitle="Flujo oficial del estudiante: solicitud, seguimiento y defensa" theme="light">
     <div v-if="cargando" class="card flex items-center justify-center gap-2 py-16 text-slate-400">
       <AppIcon name="loader" :size="20" class="animate-spin" />
       Cargando tu trabajo dirigido...
@@ -33,28 +33,12 @@
         <TrabajoDirigidoActualizacionesKardex v-if="ultimoTrabajoTerminado" :tramite="ultimoTrabajoTerminado" />
 
         <!-- Trabajo dirigido aprobado: panel terminal, ya no puede iniciar más trámites -->
-        <div v-if="trabajoAprobado" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 sm:p-8 text-center">
-          <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 mb-4">
-            <AppIcon name="award" :size="34" />
-          </div>
-          <h2 class="text-2xl font-extrabold text-emerald-300">{{ titulado ? 'TRAMITE CONCLUIDO' : '¡FELICIDADES! APROBADO' }}</h2>
-          <p class="mt-2 text-sm font-medium text-emerald-400 max-w-md mx-auto">
-            {{
-              titulado
-                ? 'Tu trámite de titulación concluyó con éxito,Ya no puedes realizar más solicitudes de trámite.'
-                : 'Tu trabajo dirigido fue aprobado. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'
-            }}
-          </p>
-          <p v-if="ultimoTrabajoTerminado" class="mt-1 text-xs text-emerald-500">
-            {{ titulado ? 'Titulación' : 'Sustentación' }}
-            <template v-if="ultimoTrabajoTerminado.hitos?.fecha_defensa">
-              aprobada el {{ formatoFechaLarga(ultimoTrabajoTerminado.hitos.fecha_defensa) }}.
-            </template>
-            <template v-else>
-              aprobada.
-            </template>
-          </p>
-        </div>
+        <CierreTramiteConcluido
+          v-if="trabajoAprobado"
+          :concluido="titulado"
+          :mensaje="titulado ? '' : 'Tu trabajo dirigido fue aprobado. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'"
+          :detalle="detalleCierre"
+        />
 
         <template v-else>
           <!-- Trabajo dirigido reprobado: informa cuándo podrá re-optar por una modalidad -->
@@ -579,6 +563,7 @@ import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import UiModal from '@/ui/UiModal.vue';
 import TrabajoDirigidoActualizacionesKardex from '../components/TrabajoDirigidoActualizacionesKardex.vue';
+import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useTrabajoDirigidoStore } from '../stores/trabajodirigido';
 import {
   FASES_TRABAJO_DIRIGIDO,
@@ -632,6 +617,11 @@ const trabajoAprobado = computed(() =>
   trabajoTerminado.value && ['aprobado', 'titulado'].includes(tramite.value?.estado_actual)
 );
 const titulado = computed(() => tramite.value?.estado_actual === 'titulado');
+const detalleCierre = computed(() => {
+  const fecha = ultimoTrabajoTerminado.value?.hitos?.fecha_defensa;
+  const etiqueta = titulado.value ? 'Titulación' : 'Sustentación';
+  return `${etiqueta} ${fecha ? `aprobada el ${formatoFechaLarga(fecha)}.` : 'aprobada.'}`;
+});
 const tramiteConcluido = computed(() => ['titulado', 'reprobado'].includes(tramite.value?.estado_actual || ''));
 const trabajoReprobado = computed(() =>
   trabajoTerminado.value && ['reprobado'].includes(tramite.value?.estado_actual)

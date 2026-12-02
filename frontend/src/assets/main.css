@@ -171,6 +171,9 @@
 .light-theme .bg-white\/20 {
   background-color: #e2e8f0;
 }
+.light-theme .bg-white\/\[0\.03\] {
+  background-color: #f8fafc;
+}
 .light-theme .bg-slate-800 {
   background-color: #ffffff;
 }
@@ -302,6 +305,7 @@
   border-color: #f8c79e;
 }
 .light-theme .bg-amber-500\/10,
+.light-theme .bg-amber-500\/15,
 .light-theme .bg-amber-500\/20 {
   background-color: #fffbeb;
 }

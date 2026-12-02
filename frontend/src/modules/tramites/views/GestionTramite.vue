@@ -1,5 +1,5 @@
 <template>
-  <AppShell :title="`Trámite #${tramite?.id_tramite || ''}`" :subtitle="tramite ? `${tramite.estudiante.user.nombres} ${tramite.estudiante.user.apellidos} · ${tramite.modalidad.nombre}` : ''">
+  <AppShell :title="`Trámite #${tramite?.id_tramite || ''}`" :subtitle="tramite ? `${tramite.estudiante.user.nombres} ${tramite.estudiante.user.apellidos} · ${tramite.modalidad.nombre}` : ''" theme="light">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <p class="text-sm text-slate-400">
         Estado actual:

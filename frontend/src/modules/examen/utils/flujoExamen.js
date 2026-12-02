@@ -366,6 +366,158 @@ export function datosDeModulo(tramite, moduloId) {
   return tramite?.hitos?.modulos?.[moduloId] || null;
 }
 
+/** Fecha legible para las filas del flujo seguido por Kardex. */
+function fechaLegible(iso) {
+  if (!iso) return '';
+  const fecha = new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(fecha.getTime())) return '';
+  return fecha.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/** Descarta filas sin valor para no dejar etiquetas vacías en las tarjetas. */
+function filas(campos) {
+  return campos.filter((campo) => campo && campo.valor !== null && campo.valor !== undefined && campo.valor !== '');
+}
+
+/** Fecha que se muestra a la derecha de cada módulo del flujo. */
+function fechaDeModulo(m) {
+  const registro = m.registro;
+  if (!registro) return null;
+
+  if (m.id === 'sorteo_teorico' || m.id === 'sorteo_especialidad') {
+    return registro.fecha_examen || registro.created_at || null;
+  }
+  if (m.id === 'habilitacion_examen' || m.id.startsWith('resolucion_')) {
+    return registro.fecha_resolucion || registro.created_at || null;
+  }
+  return registro.created_at || null;
+}
+
+/**
+ * Badge de la tarjeta: conserva el nombre del módulo, salvo en los cierres que
+ * dejan un resultado explícito (inasistencia o examen reprobado).
+ */
+function badgeDeModulo(m) {
+  if (!m.completado) return m.badge;
+  if (m.id === 'sorteo_teorico' || m.id === 'sorteo_especialidad') {
+    if (m.registro?.resultado === 'no_asistio') return 'No asistió';
+    if (m.registro?.resultado === 'asistio') return 'Examen Sorteado';
+  }
+  if (m.id === 'asignacion_notas' && m.registro?.resultado === 'reprobado') {
+    return 'Examen Reprobado';
+  }
+  return m.badge;
+}
+
+/** Campos que Kardex registró para un módulo del Examen de Grado. */
+function camposDeModuloExamen(m, tramite) {
+  const registro = m.registro;
+  const datos = datosDeModulo(tramite, m.id) || {};
+
+  switch (m.id) {
+    case 'verificacion_intentos': {
+      const recepcion = tramite?.hitos?.recepcion_documentos;
+      const documentos = TIPOS_DOCUMENTO_EXAMEN.map(({ tipo, etiqueta }) => {
+        const documento = (tramite?.documentos || []).find((doc) => doc.tipo_documento === tipo);
+        if (!documento) return null;
+        const verificado = Boolean(recepcion?.documentos?.[tipo]?.marcado);
+        return {
+          etiqueta,
+          valor: `${verificado ? 'Verificado' : 'Presentado'} · ${documento.nombre_archivo}`,
+          ruta: documento.ruta_archivo || null,
+        };
+      });
+
+      return filas([
+        { etiqueta: 'Intentos utilizados', valor: `${intentosUsados(tramite)} de ${MAXIMO_INTENTOS}` },
+        ...documentos,
+        { etiqueta: 'Observaciones de recepción', valor: recepcion?.observaciones },
+      ]);
+    }
+
+    case 'habilitacion_examen':
+    case 'resolucion_resultado_teorico':
+    case 'resolucion_asignacion_notas':
+      return filas([
+        { etiqueta: 'N.º de Resolución del HCC', valor: registro?.numero_resolucion },
+        { etiqueta: 'Fecha de la resolución', valor: fechaLegible(registro?.fecha_resolucion) },
+      ]);
+
+    case 'sorteo_teorico':
+    case 'sorteo_especialidad':
+      if (registro?.resultado === 'no_asistio') {
+        return filas([
+          { etiqueta: 'Asistencia', valor: 'No asistió al sorteo' },
+          { etiqueta: 'Tema sorteado', valor: registro?.tema },
+        ]);
+      }
+      return filas([
+        { etiqueta: 'Tema sorteado', valor: registro?.tema },
+        { etiqueta: 'Fecha del examen', valor: fechaLegible(registro?.fecha_examen) },
+        { etiqueta: registro?.conservado ? 'Nota conservada' : 'Nota', valor: registro?.nota },
+      ]);
+
+    case 'asignacion_notas': {
+      const notaTeorico = datos.nota_teorico ?? registro?.nota ?? null;
+      const notaEspecialidad = datos.nota_especialidad ?? extraerNotaEspecialidad(registro);
+      const notaFinal = datos.nota_final ?? notaFinalExamen({
+        nota_teorico: notaTeorico,
+        nota_especialidad: notaEspecialidad,
+      });
+
+      return filas([
+        { etiqueta: 'Nota examen teórico', valor: notaTeorico },
+        { etiqueta: 'Nota examen de especialidad', valor: notaEspecialidad },
+        { etiqueta: 'Nota final (promedio)', valor: notaFinal },
+        {
+          etiqueta: 'Resultado',
+          valor: registro?.resultado === 'aprobado'
+            ? 'Aprobado'
+            : registro?.resultado === 'reprobado'
+              ? 'Reprobado'
+              : null,
+        },
+      ]);
+    }
+
+    case 'reporte':
+      return filas([
+        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Titulado' : null },
+        { etiqueta: 'Fecha de titulación', valor: fechaLegible(tramite?.hitos?.titulado) },
+      ]);
+
+    default:
+      return [];
+  }
+}
+
+/** Nota del examen de especialidad que el backend guarda en la observación. */
+function extraerNotaEspecialidad(registro) {
+  const coincidencia = String(registro?.observaciones || '')
+    .match(/examen de especialidad:\s*(?:([\d.]+)\s*puntos|no asistió)/i);
+  return coincidencia?.[1] || null;
+}
+
+/**
+ * Flujo seguido por Kardex para el Examen de Grado.
+ *
+ * Devuelve la misma forma que `actualizacionesKardex` de Tesis y Trabajo
+ * Dirigido para que las cuatro modalidades compartan la tarjeta contenedora.
+ */
+export function actualizacionesExamen(tramite) {
+  if (!esFlujoExamen(tramite)) return [];
+
+  return modulosExamen(tramite).map((m) => ({
+    id: m.id,
+    label: m.label,
+    badge: badgeDeModulo(m),
+    icon: m.icon,
+    fecha: fechaDeModulo(m),
+    completado: m.completado,
+    campos: camposDeModuloExamen(m, tramite),
+  }));
+}
+
 /**
  * Valida los datos de un módulo antes de guardarlos.
  *

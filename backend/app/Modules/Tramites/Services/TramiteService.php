@@ -945,10 +945,6 @@ class TramiteService extends BasePaginadoService
                     $errores[] = 'Seleccione el tutor asignado.';
                 }
                 if (array_key_exists('paso', $datos) && $paso === 3) {
-                    $nota = $datos['nota_suficiencia_tutor_numero'] ?? null;
-                    if (! is_numeric($nota) || (float) $nota < 0 || (float) $nota > 100) {
-                        $errores[] = 'Ingrese la nota de suficiencia del tutor (0 a 100).';
-                    }
                     if (! $val($datos['fecha_nota_suficiencia'] ?? null)) {
                         $errores[] = 'Seleccione la fecha de la nota de suficiencia.';
                     }

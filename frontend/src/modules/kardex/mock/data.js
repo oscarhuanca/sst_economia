@@ -787,7 +787,11 @@ export function aplicarModuloMock(tramite, moduloId, datos) {
     && Number(datos.nota_final) < NOTA_MINIMA_DEFENSA;
   const estado = rechaza
     ? PERFIL_RECHAZADO
-    : (reprobada ? 'reprobado' : ESTADOS_MODULOS[moduloId]);
+    : (reprobada
+      ? 'reprobado'
+      : (moduloId === 'aprobacion_tema' && paso === 2
+        ? 'tutor_asignado'
+        : ESTADOS_MODULOS[moduloId]));
   if (!estado) {
     throw { message: 'El módulo del flujo no es reconocido.' };
   }

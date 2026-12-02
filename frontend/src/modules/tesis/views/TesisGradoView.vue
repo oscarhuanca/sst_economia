@@ -33,28 +33,12 @@
         <TesisActualizacionesKardex v-if="ultimaTesisTerminada" :tramite="ultimaTesisTerminada" />
 
         <!-- Tesis aprobada: panel terminal, ya no puede iniciar más trámites -->
-        <div v-if="tesisAprobada" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 sm:p-8 text-center">
-          <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 mb-4">
-            <AppIcon name="award" :size="34" />
-          </div>
-          <h2 class="text-2xl font-extrabold text-emerald-300">{{ titulado ? 'TRAMITE CONCLUIDO' : '¡FELICIDADES! APROBADO' }}</h2>
-          <p class="mt-2 text-sm font-medium text-emerald-400 max-w-md mx-auto">
-            {{
-              titulado
-                ? 'Tu trámite de titulación concluyó con éxito,Ya no puedes realizar más solicitudes de trámite.'
-                : 'Tu tesis de grado fue aprobada. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'
-            }}
-          </p>
-          <p v-if="ultimaTesisTerminada" class="mt-1 text-xs text-emerald-500">
-            {{ titulado ? 'Titulación' : 'Sustentación' }}
-            <template v-if="ultimaTesisTerminada.hitos?.fecha_defensa">
-              aprobada el {{ formatoFechaLarga(ultimaTesisTerminada.hitos.fecha_defensa) }}.
-            </template>
-            <template v-else>
-              aprobada.
-            </template>
-          </p>
-        </div>
+        <CierreTramiteConcluido
+          v-if="tesisAprobada"
+          :concluido="titulado"
+          :mensaje="titulado ? '' : 'Tu tesis de grado fue aprobada. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'"
+          :detalle="detalleCierre"
+        />
 
         <template v-else>
           <!-- Tesis reprobada: informa cuándo podrá re-optar por una modalidad -->
@@ -581,6 +565,7 @@ import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import UiModal from '@/ui/UiModal.vue';
 import TesisActualizacionesKardex from '../components/TesisActualizacionesKardex.vue';
+import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useTesisStore } from '../stores/tesis';
 import { FASES_TESIS, DESCRIPCION_ESTADO, faseDe, countdownDe, puedeSolicitarFechaDefensa, reoptarInfo } from '../utils/flujo';
 import { rechazoPerfilTesis, tituloPerfilTesis } from '../utils/flujoTitulacion';
@@ -628,6 +613,11 @@ const tesisAprobada = computed(() =>
   tesisTerminada.value && ['aprobado', 'titulado'].includes(tramite.value?.estado_actual)
 );
 const titulado = computed(() => tramite.value?.estado_actual === 'titulado');
+const detalleCierre = computed(() => {
+  const fecha = ultimaTesisTerminada.value?.hitos?.fecha_defensa;
+  const etiqueta = titulado.value ? 'Titulación' : 'Sustentación';
+  return `${etiqueta} ${fecha ? `aprobada el ${formatoFechaLarga(fecha)}.` : 'aprobada.'}`;
+});
 const tramiteConcluido = computed(() => ['titulado', 'reprobado'].includes(tramite.value?.estado_actual || ''));
 const tesisReprobada = computed(() =>
   tesisTerminada.value && ['reprobado'].includes(tramite.value?.estado_actual)

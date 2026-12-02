@@ -284,9 +284,9 @@ async function guardar(moduloId, datos, archivos = {}) {
         : defensaFinalizada
           ? `¡Felicidades! Usted concluyó con satisfacción la titulación en la modalidad ${config.value?.nombre || 'de titulación'}.`
         : moduloId === 'aprobacion_tema' && Number(datos.paso) === 2
-          ? 'Designación del tutor registrada.'
+          ? 'Designaci�n del tutor registrada.'
           : moduloId === 'aprobacion_tema' && Number(datos.paso) === 3
-            ? 'Nota de suficiencia del tutor registrada.'
+            ? 'Datos actualizados.'
             : datos.accion === 'remitir'
               ? 'Documentación verificada y remitida al HCC.'
               : datos.accion === 'rechazar'

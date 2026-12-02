@@ -1,5 +1,5 @@
 <template>
-  <AppShell title="Solicitud de Excelencia Académica" subtitle="Designación y evaluación del tribunal por el HCC">
+  <AppShell title="Solicitud de Excelencia Académica" subtitle="Designación y evaluación del tribunal por el HCC" theme="light">
     <div v-if="cargando" class="card flex items-center justify-center gap-2 py-16 text-slate-400">
       <AppIcon name="loader" :size="20" class="animate-spin" />
       Cargando tu solicitud de Excelencia Académica...
@@ -30,20 +30,11 @@
     <!-- SIN SOLICITUD ACTIVA: formulario de presentación -->
     <!-- ============================================================== -->
     <div v-else-if="!excelenciaActiva" class="space-y-6">
-      <!-- Titulado: el flujo concluded con éxito -->
-      <div
-        v-if="titulado"
-        class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 sm:p-8 text-center"
-      >
-        <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 mb-4">
-          <AppIcon name="award" :size="34" />
-        </div>
-        <h2 class="text-2xl font-extrabold text-emerald-300">¡FELICIDADES!</h2>
-        <p class="mt-2 text-sm font-medium text-emerald-400 max-w-md mx-auto">
-          Tu titulación por Excelencia Académica concluyó con éxito. Ya no puedes
-          realizar más solicitudes de trámite.
-        </p>
-      </div>
+      <!-- Flujo que siguió el trámite en Kardex hasta su resultado -->
+      <ExcelenciaActualizacionesKardex v-if="esExcelencia && tramite" :tramite="tramite" />
+
+      <!-- Titulado: el flujo concluyó con éxito -->
+      <CierreTramiteConcluido v-if="titulado" concluido />
 
       <!-- Rechazado mediante Resolución del HCC: puede optar por otra modalidad -->
       <div
@@ -155,6 +146,7 @@
     <!-- ============================================================== -->
     <div v-else class="space-y-6">
       <SeguimientoExcelencia :tramite="tramite" />
+      <ExcelenciaActualizacionesKardex :tramite="tramite" />
     </div>
   </AppShell>
 </template>
@@ -167,6 +159,8 @@ import { useToastStore } from '@/core/stores/toast';
 import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SeguimientoExcelencia from '../components/SeguimientoExcelencia.vue';
+import ExcelenciaActualizacionesKardex from '../components/ExcelenciaActualizacionesKardex.vue';
+import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExcelenciaStore } from '../stores/excelencia';
 import {
     TIPOS_DOCUMENTO_EXCELENCIA,

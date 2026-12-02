@@ -1,5 +1,5 @@
 <template>
-  <AppShell title="Solicitud de Examen de Grado" subtitle="Titulación mediante examen teórico y de especialidad">
+  <AppShell title="Solicitud de Examen de Grado" subtitle="Titulación mediante examen teórico y de especialidad" theme="light">
     <div v-if="cargando" class="card flex items-center justify-center gap-2 py-16 text-slate-400">
       <AppIcon name="loader" :size="20" class="animate-spin" />
       Cargando tu solicitud de Examen de Grado...
@@ -29,14 +29,17 @@
     <!-- Con solicitud activa: el seguimiento propio de la modalidad -->
     <div v-else-if="examenEnCurso" class="space-y-6">
       <SeguimientoExamenGrado :tramite="tramite" />
+      <ExamenActualizacionesKardex :tramite="tramite" />
       <router-link to="/estudiante" class="inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
         <AppIcon name="arrow-left" :size="15" />
         Volver a mi Portal de Estudiante
       </router-link>
     </div>
 
-    <!-- Sin solicitud activa: presentación de la solicitud -->
+    <!-- Sin solicitud activa: resultado terminal o presentación de la solicitud -->
     <div v-else class="space-y-6">
+      <ExamenActualizacionesKardex v-if="esExamen && tramite && examenAprobado" :tramite="tramite" />
+
       <div v-if="esExamen && tramite?.estado_actual === 'rechazado'" class="rounded-xl bg-red-900/50 border border-red-500/30 p-4 flex items-start gap-3 text-red-400">
         <AppIcon name="x-circle" :size="20" class="mt-0.5 shrink-0" />
         <p class="text-sm font-medium">
@@ -45,15 +48,11 @@
         </p>
       </div>
 
-      <div v-else-if="examenAprobado" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 text-center">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
-          <AppIcon name="award" :size="28" />
-        </div>
-        <h2 class="mt-3 text-lg font-extrabold text-emerald-300">¡FELICIDADES!</h2>
-        <p class="mt-1 text-sm text-emerald-400">
-          Culminaste satisfactoriamente aprobando esta modalidad de titulación.
-        </p>
-      </div>
+      <CierreTramiteConcluido
+        v-else-if="examenAprobado"
+        :concluido="titulado"
+        :mensaje="titulado ? '' : 'Tu Examen de Grado fue aprobado. Has culminado tu modalidad de titulación y ya no puedes realizar más solicitudes de trámite.'"
+      />
 
       <div v-if="!examenAprobado && otroTramiteEnCurso" class="rounded-xl bg-orange-500/10 border border-orange-500/30 p-4 flex items-start gap-3 text-orange-200">
         <AppIcon name="alert-triangle" :size="20" class="mt-0.5 shrink-0" />
@@ -165,6 +164,8 @@ import { useToastStore } from '@/core/stores/toast';
 import { AppShell } from '@/modules/layout';
 import AppIcon from '@/ui/AppIcon.vue';
 import SeguimientoExamenGrado from '@/modules/estudiantes/components/SeguimientoExamenGrado.vue';
+import ExamenActualizacionesKardex from '../components/ExamenActualizacionesKardex.vue';
+import CierreTramiteConcluido from '@/modules/tramites/components/CierreTramiteConcluido.vue';
 import { useExamenStore } from '../stores/examen';
 import {
   MAXIMO_INTENTOS,
@@ -201,6 +202,7 @@ const esExamen = computed(() => esFlujoExamen(tramite.value));
 const examenAprobado = computed(() =>
   esExamen.value && ['aprobado', 'titulado'].includes(tramite.value?.estado_actual),
 );
+const titulado = computed(() => esExamen.value && tramite.value?.estado_actual === 'titulado');
 const terminal = computed(() => esExamen.value && ESTADOS_TERMINALES.includes(tramite.value?.estado_actual));
 const examenEnCurso = computed(() => esExamen.value && !terminal.value);
 const otroTramiteEnCurso = computed(

@@ -101,74 +101,44 @@
       </div>
 
       <div v-else class="space-y-6">
-        <!-- Examen de Grado: el seguimiento ya renderiza sus propias tarjetas -->
-        <div v-if="tramitesStore.tramiteActivo && esExamenActivo">
-          <SeguimientoExamenGrado :tramite="tramitesStore.tramiteActivo" />
-        </div>
+        <ModalidadEnCursoBanner
+          v-if="tramitesStore.tramiteActivo && esExamenActivo"
+          titulo="Examen de Grado"
+          :estado="tramitesStore.tramiteActivo.estado_actual"
+          icon="clipboard"
+          to="/estudiante/examen"
+        />
 
-        <!-- Excelencia Académica: el seguimiento propio de la modalidad -->
-        <div v-else-if="tramitesStore.tramiteActivo && esExcelenciaActivo">
-          <SeguimientoExcelencia :tramite="tramitesStore.tramiteActivo" />
-          <router-link to="/estudiante/excelencia" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
-            <AppIcon name="arrow-left" :size="15" class="rotate-180" />
-            Ir al módulo de Excelencia Académica
-          </router-link>
-        </div>
+        <ModalidadEnCursoBanner
+          v-else-if="tramitesStore.tramiteActivo && esExcelenciaActivo"
+          titulo="Excelencia Académica"
+          :estado="tramitesStore.tramiteActivo.estado_actual"
+          icon="award"
+          to="/estudiante/excelencia"
+        />
 
-        <router-link
+        <ModalidadEnCursoBanner
           v-else-if="tramitesStore.tramiteActivo && esTrabajoDirigidoActivo"
+          titulo="Trabajo Dirigido"
+          :estado="tramitesStore.tramiteActivo.estado_actual"
+          icon="folder"
           to="/estudiante/trabajo-dirigido"
-          class="card overflow-hidden relative block group hover:ring-2 hover:ring-orange-500/40 transition-all duration-200"
-        >
-          <div class="absolute inset-x-0 top-0 h-2 bg-orange"></div>
-          <div class="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-300 group-hover:bg-orange-500/20 group-hover:scale-105 transition-all duration-200">
-                <AppIcon name="folder" :size="28" />
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold text-white transition-colors duration-200 group-hover:text-orange-300">Trabajo Dirigido · En Curso</h2>
-                <p class="text-sm text-slate-400">
-                  Estado:
-                  <span class="font-semibold text-orange-300">{{ formatoEstado(tramitesStore.tramiteActivo.estado_actual) }}</span>
-                </p>
-              </div>
-            </div>
-            <span class="btn-warm px-5 py-2.5">
-              <AppIcon name="arrow-left" :size="15" class="rotate-180" />
-              Continuar con el seguimiento
-            </span>
-          </div>
-        </router-link>
+        />
 
-        <div v-else-if="tramitesStore.tramiteActivo && !esTesisActivo" class="card overflow-hidden">
+        <ModalidadEnCursoBanner
+          v-else-if="tramitesStore.tramiteActivo && esTesisActivo"
+          titulo="Tesis de Grado"
+          :estado="tramitesStore.tramiteActivo.estado_actual"
+          icon="graduation"
+          to="/estudiante/tesis"
+        />
+
+        <div v-else-if="tramitesStore.tramiteActivo" class="card overflow-hidden">
           <div class="h-2 bg-orange"></div>
           <div class="p-6 sm:p-8">
             <TimelineTramite :tramite="tramitesStore.tramiteActivo" title="Seguimiento de mi Titulación" />
           </div>
         </div>
-
-        <router-link v-else-if="tramitesStore.tramiteActivo && esTesisActivo" to="/estudiante/tesis" class="card overflow-hidden relative block group hover:ring-2 hover:ring-orange-500/40 transition-all duration-200">
-          <div class="absolute inset-x-0 top-0 h-2 bg-orange"></div>
-          <div class="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-300 group-hover:bg-orange-500/20 group-hover:scale-105 transition-all duration-200">
-                <AppIcon name="graduation" :size="28" />
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold text-white transition-colors duration-200 group-hover:text-orange-300">Tesis de Grado · En Curso</h2>
-                <p class="text-sm text-slate-400">
-                  Estado:
-                  <span class="font-semibold text-orange-300">{{ formatoEstado(tramitesStore.tramiteActivo.estado_actual) }}</span>
-                </p>
-              </div>
-            </div>
-            <span class="btn-warm px-5 py-2.5">
-              <AppIcon name="arrow-left" :size="15" class="rotate-180" />
-              Continuar con el seguimiento
-            </span>
-          </div>
-        </router-link>
 
         <div v-if="tramiteAprobado" class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-6 flex items-start gap-3 text-emerald-300">
           <AppIcon name="award" :size="24" class="mt-0.5 shrink-0" />
@@ -301,8 +271,7 @@ import { useTesisStore, reoptarInfo } from '@/modules/tesis';
 import { useTrabajoDirigidoStore } from '@/modules/trabajodirigido';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useEstudianteStore } from '../stores/estudiante';
-import SeguimientoExamenGrado from '../components/SeguimientoExamenGrado.vue';
-import SeguimientoExcelencia from '@/modules/excelencia/components/SeguimientoExcelencia.vue';
+import ModalidadEnCursoBanner from '../components/ModalidadEnCursoBanner.vue';
 import { esFlujoExamen } from '@/modules/examen/utils/flujoExamen';
 import { esFlujoExcelencia } from '@/modules/excelencia/utils/flujoExcelencia';
 import { AppShell } from '@/modules/layout';

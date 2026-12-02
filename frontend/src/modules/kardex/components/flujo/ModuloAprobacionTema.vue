@@ -100,35 +100,12 @@
           <AppIcon name="award" :size="15" />
           2.3 Nota de suficiencia del tutor
         </h5>
-        <dl class="grid sm:grid-cols-2 gap-2.5">
-          <div v-if="mostrarNotaNumerica" class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5">
-            <dt class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Nota de Suficiencia</dt>
-            <dd class="text-sm font-semibold text-white mt-0.5">{{ datos.nota_suficiencia_tutor_numero ?? '—' }}</dd>
-          </div>
+        <dl v-if="datos.fecha_nota_suficiencia" class="grid sm:grid-cols-2 gap-2.5">
           <div class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5">
             <dt class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Fecha de la Nota</dt>
             <dd class="text-sm font-semibold text-white mt-0.5">{{ fechaLegible(datos.fecha_nota_suficiencia) || '—' }}</dd>
           </div>
         </dl>
-        <div
-          v-if="datos.nota_suficiencia_tutor?.nombre"
-          class="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
-        >
-          <span class="flex items-center gap-2 text-sm text-slate-200 min-w-0">
-            <AppIcon name="file-text" :size="15" class="text-orange-300 shrink-0" />
-            <span class="truncate">Nota de suficiencia: {{ datos.nota_suficiencia_tutor.nombre }}</span>
-          </span>
-          <a
-            v-if="datos.nota_suficiencia_tutor.ruta"
-            :href="assetUrl(datos.nota_suficiencia_tutor.ruta)"
-            target="_blank"
-            rel="noopener"
-            class="btn-ghost !py-1.5 text-xs shrink-0"
-          >
-            <AppIcon name="link" :size="13" />
-            Ver
-          </a>
-        </div>
       </section>
     </div>
 
@@ -371,20 +348,7 @@
         <h5 class="text-sm font-bold uppercase text-white">2.3 Nota de suficiencia del tutor</h5>
       </div>
 
-      <div v-if="mostrarNotaNumerica">
-        <label class="label" for="tutor-nota-suficiencia">Nota de Suficiencia</label>
-        <input
-          id="tutor-nota-suficiencia"
-          v-model="form.nota_suficiencia_tutor_numero"
-          type="number"
-          min="0"
-          max="100"
-          step="0.01"
-          class="input"
-          placeholder="Ej: 85"
-        />
-      </div>
-      <div :class="mostrarNotaNumerica ? '' : 'sm:col-span-2'">
+      <div class="sm:col-span-2">
         <label class="label" for="tutor-nota-suficiencia-fecha">Fecha de la Nota</label>
         <input
           id="tutor-nota-suficiencia-fecha"
@@ -396,10 +360,6 @@
       </div>
 
       <div class="sm:col-span-2">
-        <label class="label" for="tutor-nota-suficiencia-pdf">
-          Nota de Suficiencia del Tutor
-          <span class="text-slate-500 font-normal normal-case">(PDF, opcional)</span>
-        </label>
         <label
           :class="[
             'flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-dashed cursor-pointer transition',
@@ -435,7 +395,7 @@
         <button type="button" class="btn-warm px-6" :disabled="cargando" @click="guardar('suficiencia')">
           <AppIcon v-if="cargando" name="loader" :size="18" class="animate-spin" />
           <AppIcon v-else name="check" :size="18" />
-          <span class="uppercase tracking-wide">Guardar nota de suficiencia</span>
+          <span class="uppercase tracking-wide">Guardar y actualizar</span>
         </button>
       </div>
 
@@ -619,7 +579,7 @@ function guardar(etapa = 'designacion') {
     errores.value = ['No se encontró el título del perfil a aprobar.'];
     return;
   }
-  const res = validarModulo('aprobacion_tema', datos);
+  const res = validarModulo('aprobacion_tema', datos, props.tramite?.modalidad?.nombre);
   if (!res.ok) {
     errores.value = res.errores;
     return;

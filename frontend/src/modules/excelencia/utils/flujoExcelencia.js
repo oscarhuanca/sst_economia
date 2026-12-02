@@ -247,6 +247,133 @@ export function actaLectura(tramite) {
   };
 }
 
+/** Fecha legible para las filas del flujo seguido por Kardex. */
+function fechaLegible(iso) {
+  if (!iso) return '';
+  const fecha = new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(fecha.getTime())) return '';
+  return fecha.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/** Descarta filas sin valor para no dejar etiquetas vacías en las tarjetas. */
+function filas(campos) {
+  return campos.filter((campo) => campo && campo.valor !== null && campo.valor !== undefined && campo.valor !== '');
+}
+
+/** Fecha que se muestra a la derecha de cada módulo del flujo. */
+function fechaDeModulo(tramite, moduloId, datos) {
+  if (moduloId === MODULO_INICIO) {
+    return tramite?.hitos?.solicitud_presentada || null;
+  }
+  if (moduloId === MODULO_DESIGNACION) {
+    return datos?.fecha_resolucion || tramite?.hitos?.tribunal_designado || null;
+  }
+  if (moduloId === MODULO_ACTA) {
+    return datos?.fecha_lectura || tramite?.hitos?.titulado || null;
+  }
+  if (moduloId === MODULO_REPORTE) {
+    return tramite?.hitos?.titulado || null;
+  }
+  return tramite?.hitos?.[MODULOS_FLUJO_EXCELENCIA.find((m) => m.id === moduloId)?.estado] || null;
+}
+
+/** Campos que Kardex registró para un módulo de Excelencia Académica. */
+function camposDeModuloExcelencia(tramite, moduloId, datos) {
+  switch (moduloId) {
+    case MODULO_INICIO: {
+      const documentos = documentosSolicitud(tramite).map((documento) => ({
+        etiqueta: TIPOS_DOCUMENTO_EXCELENCIA.find((d) => d.tipo === documento.tipo_documento)?.etiqueta
+          || documento.tipo_documento,
+        valor: documento.nombre_archivo,
+        ruta: documento.ruta_archivo || null,
+      }));
+
+      return filas([
+        { etiqueta: 'Fecha de presentación', valor: fechaLegible(tramite?.hitos?.solicitud_presentada) },
+        ...documentos,
+        { etiqueta: 'Observaciones de la solicitud', valor: tramite?.hitos?.observaciones_solicitud },
+      ]);
+    }
+
+    case MODULO_DESIGNACION:
+      return filas([
+        { etiqueta: 'N.º de Resolución del HCC', valor: datos?.numero_resolucion },
+        { etiqueta: 'Fecha de la resolución', valor: fechaLegible(datos?.fecha_resolucion) },
+        {
+          etiqueta: 'Resolución de designación del tribunal',
+          valor: datos?.resolucion_tribunal?.nombre,
+          ruta: datos?.resolucion_tribunal?.ruta || null,
+        },
+      ]);
+
+    case MODULO_INFORME: {
+      const resultado = resultadoEvaluacion(datos?.resultado_evaluacion);
+
+      return filas([
+        { etiqueta: 'Tribunal 1', valor: nombreDocente(datos?.tribunal_1) },
+        { etiqueta: 'Tribunal 2', valor: nombreDocente(datos?.tribunal_2) },
+        { etiqueta: 'Resultado de la evaluación', valor: resultado?.etiqueta },
+        {
+          etiqueta: 'Informe de Evaluación del Tribunal',
+          valor: datos?.informe_evaluacion_tribunal?.nombre,
+          ruta: datos?.informe_evaluacion_tribunal?.ruta || null,
+        },
+      ]);
+    }
+
+    case MODULO_RESOLUCION:
+      return filas([
+        ...AREAS_CALIFICACION.map((area) => ({
+          etiqueta: `${area.etiqueta} (${area.porcentaje}%)`,
+          valor: formatoCalificacion(datos?.[area.campo]),
+        })),
+        { etiqueta: 'Calificación final', valor: formatoCalificacion(datos?.calificacion_final) },
+      ]);
+
+    case MODULO_ACTA:
+      return filas([
+        { etiqueta: 'Acta generada', valor: datos?.verificado ? 'Sí' : null },
+        { etiqueta: 'Fecha de lectura del acta', valor: fechaLegible(datos?.fecha_lectura) },
+        {
+          etiqueta: 'Informe de lectura del acta',
+          valor: datos?.informe_lectura_acta?.nombre,
+          ruta: datos?.informe_lectura_acta?.ruta || null,
+        },
+      ]);
+
+    case MODULO_REPORTE:
+      return filas([
+        { etiqueta: 'Estado del trámite', valor: tramite?.estado_actual === 'titulado' ? 'Titulado' : null },
+        { etiqueta: 'Fecha de titulación', valor: fechaLegible(tramite?.hitos?.titulado) },
+      ]);
+
+    default:
+      return [];
+  }
+}
+
+/**
+ * Flujo seguido por Kardex para Excelencia Académica.
+ *
+ * Devuelve la misma forma que `actualizacionesKardex` de Tesis y Trabajo
+ * Dirigido para que las cuatro modalidades compartan la tarjeta contenedora.
+ */
+export function actualizacionesExcelencia(tramite) {
+  if (!esFlujoExcelencia(tramite)) return [];
+
+  return modulosExcelencia(tramite).map((m) => ({
+    id: m.id,
+    label: m.label,
+    badge: m.badge,
+    icon: m.icon,
+    fecha: m.completado
+      ? fechaDeModulo(tramite, m.id, datosDeModulo(tramite, m.id))
+      : null,
+    completado: m.completado,
+    campos: camposDeModuloExcelencia(tramite, m.id, datosDeModulo(tramite, m.id)),
+  }));
+}
+
 /** Alias legado: la resolución que antes se mostraba como de admisión. */
 export function resolucionAdmision(tramite) {
   return designacionTribunal(tramite);
