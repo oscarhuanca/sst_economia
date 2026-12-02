@@ -43,3 +43,4 @@ Thumbs.db
 !.env.*.example
 !**/.env.example
 !**/.env.*.example
+sissg.sql
